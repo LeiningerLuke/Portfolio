@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleep Study Analyzer | Luke Leininger</title>
+<meta name="description" content="A Python program that reads sleep-study recordings, detects apnea and hypoxia events, and writes a PDF report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+
+<nav class="top">
+  <a class="logo" href="index.html">LL // Index</a>
+  <a class="back" href="index.html#software">← Back to software</a>
+</nav>
+
+<header class="p-hero">
+  <p class="label">DWG. S-03 · Software build / Biosignal analysis</p>
+  <h1>Sleep Study Analyzer</h1>
+  <p class="desc">A sleep study records hours of heart, breathing and oxygen signals that someone has to interpret. For Duke's EGR 105, my team wrote a Python program that reads a recording, measures <b>four signals</b>, flags <b>apnea and hypoxia events</b>, and saves the results as a <b>PDF report</b>. I worked mainly on the <b>respiration analysis</b>.</p>
+  <div class="spec-panel">
+    <div class="spec-cell"><div class="spec-label">Timeline</div><div class="spec-value">Fall 2025, EGR 105</div></div>
+    <div class="spec-cell"><div class="spec-label">Stack</div><div class="spec-value">Python, NumPy, SciPy, Matplotlib, FPDF</div></div>
+    <div class="spec-cell"><div class="spec-label">Team</div><div class="spec-value">Four students, "Slumberjacks"</div></div>
+    <div class="spec-cell"><div class="spec-label">My focus</div><div class="spec-value">Breath detection, respiration rate, apnea events</div></div>
+  </div>
+</header>
+
+<div class="main-image">
+  <div class="fig-frame">
+    <img src="assets/img/sleep-apnea.jpg" alt="Nasal respiration trace with detected breaths marked and four gaps of 15 to 18 seconds shaded">
+    <div class="fig-caption"><span>Fig. 01: Detected breaths (dots), gaps over 10 s shaded</span><span>Course sample recording</span></div>
+  </div>
+</div>
+
+<main class="content">
+  <section class="content-section">
+    <p class="label">01 · System overview</p>
+    <h2>At a Glance</h2>
+    <div class="chain">
+      <div class="chain-step">CSV recording</div><div class="chain-arrow">→</div>
+      <div class="chain-step">Pick time window</div><div class="chain-arrow">→</div>
+      <div class="chain-step">Analyze signals</div><div class="chain-arrow">→</div>
+      <div class="chain-step">Classify</div><div class="chain-arrow">→</div>
+      <div class="chain-step">PDF report</div>
+    </div>
+    <div class="cap-grid">
+      <div class="cap-cell"><h3>ECG</h3><p>Finds each heartbeat from the peaks in the trace and calculates average heart rate.</p></div>
+      <div class="cap-cell"><h3>Blood pressure</h3><p>Uses the peaks of the pressure wave to report average and maximum systolic pressure.</p></div>
+      <div class="cap-cell"><h3>Respiration</h3><p>Times each breath, calculates breaths per minute, and counts gaps longer than 10 seconds as apnea events.</p></div>
+      <div class="cap-cell"><h3>Blood oxygen</h3><p>Reports average, minimum and maximum saturation, and counts each drop below 92% as a hypoxia event.</p></div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <p class="label">02 · Respiration</p>
+    <h2>Finding the Missing Breaths</h2>
+    <p>Breathing signals are uneven, so counting every small bump as a breath would hide the pauses that matter. The program uses SciPy peak detection with a minimum height and a minimum spacing between breaths, then checks the time from each breath to the next.</p>
+    <p>In the two-minute sample above, it finds 22 breaths, an average of 11 breaths per minute, and <b>four gaps of 15 to 18 seconds</b>, each counted as an apnea event. In a second sample with steadier breathing, it finds none.</p>
+  </section>
+
+  <section class="content-section">
+    <p class="label">03 · Output</p>
+    <h2>From Signals to Report</h2>
+    <p>The program recognizes which signals a file contains, so it still works when one is missing. It classifies the recording as normal sleep, apnea, hypoxia, or both, then saves the numbers and plots to a PDF.</p>
+    <div class="media-grid">
+      <div class="media-item"><div class="media-frame"><img src="assets/img/sleep-signals.jpg" alt="Stacked plots of ECG, blood pressure, respiration and oxygen saturation" loading="lazy"></div><div class="media-caption">Fig. 02: All four signals on one time axis</div></div>
+      <div class="media-item"><div class="media-frame"><img src="assets/img/sleep-report.jpg" alt="Summary page of the generated report listing measurements and a diagnosis of hypoxia and apnea" loading="lazy"></div><div class="media-caption">Fig. 03: Summary page of the generated report</div></div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <p class="label">04 · Limits</p>
+    <h2>What I'd Improve</h2>
+    <ul>
+      <li><b>Hypoxia counting:</b> when oxygen hovers near 92%, small fluctuations are counted as separate events. Requiring a minimum duration would give a more realistic count.</li>
+      <li><b>Breath detection:</b> fixed thresholds were tuned to the sample recordings and can miss shallow breaths, which makes a gap look longer than it is. They should adapt to each recording.</li>
+    </ul>
+    <p style="font-size: 14px; color: var(--ink-2)">This is a course project, not a medical device, and its output is not a clinical diagnosis.</p>
+    <div class="links-row">
+      <a class="btn btn-ghost" href="index.html#software">← All software</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Rev. 2026.11 · Duke University</span>
+  <span>© 2026 Luke Leininger</span>
+</footer>
+
+<dialog id="lightbox"><img alt=""><p></p><button type="button" aria-label="Close">×</button></dialog>
+<script src="script.js"></script>
+</body>
+</html>
