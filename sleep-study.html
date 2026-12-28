@@ -24,7 +24,7 @@
   <div class="spec-panel">
     <div class="spec-cell"><div class="spec-label">Timeline</div><div class="spec-value">Fall 2025, EGR 105</div></div>
     <div class="spec-cell"><div class="spec-label">Stack</div><div class="spec-value">Python, NumPy, SciPy, Matplotlib, FPDF</div></div>
-    <div class="spec-cell"><div class="spec-label">Team</div><div class="spec-value">Four students, "Slumberjacks"</div></div>
+    <div class="spec-cell"><div class="spec-label">Team</div><div class="spec-value">Slumberjacks: L. Leininger, A. Lattanze, A. Dang, K. Ren</div></div>
     <div class="spec-cell"><div class="spec-label">My focus</div><div class="spec-value">Breath detection, respiration rate, apnea events</div></div>
   </div>
 </header>
@@ -38,7 +38,14 @@
 
 <main class="content">
   <section class="content-section">
-    <p class="label">01 · System overview</p>
+    <p class="label">01 · Problem</p>
+    <h2>Why It Matters</h2>
+    <p>In sleep apnea, breathing stops and restarts through the night, either because the airway is blocked or because the brain doesn't send the signal to breathe. Each pause can lower blood oxygen, and the person may never know it happened.</p>
+    <p>Sleep studies catch this by recording several body signals at once. The hard part is reading them: our two-minute sample alone has more than <b>30,000 rows of data</b>. We wanted a program that turns a recording like that into a short report a person can read.</p>
+  </section>
+
+  <section class="content-section">
+    <p class="label">02 · System overview</p>
     <h2>At a Glance</h2>
     <div class="chain">
       <div class="chain-step">CSV recording</div><div class="chain-arrow">→</div>
@@ -56,14 +63,15 @@
   </section>
 
   <section class="content-section">
-    <p class="label">02 · Respiration</p>
+    <p class="label">03 · Respiration</p>
     <h2>Finding the Missing Breaths</h2>
-    <p>Breathing signals are uneven, so counting every small bump as a breath would hide the pauses that matter. The program uses SciPy peak detection with a minimum height and a minimum spacing between breaths, then checks the time from each breath to the next.</p>
+    <p>Breathing signals are uneven, so counting every small bump as a breath would hide the pauses that matter. My first version was a search I wrote by hand: it looked for low points in the airflow and required at least two seconds between breaths.</p>
+    <p>The full recordings hold 250 readings per second, so as a team we moved to SciPy peak detection and tuned it to the data. It uses a minimum peak height and about 1.8 seconds of spacing, then checks the time from each breath to the next. Any gap over 10 seconds counts as an apnea event.</p>
     <p>In the two-minute sample above, it finds 22 breaths, an average of 11 breaths per minute, and <b>four gaps of 15 to 18 seconds</b>, each counted as an apnea event. In a second sample with steadier breathing, it finds none.</p>
   </section>
 
   <section class="content-section">
-    <p class="label">03 · Output</p>
+    <p class="label">04 · Output</p>
     <h2>From Signals to Report</h2>
     <p>The program recognizes which signals a file contains, so it still works when one is missing. It classifies the recording as normal sleep, apnea, hypoxia, or both, then saves the numbers and plots to a PDF.</p>
     <div class="media-grid">
@@ -73,13 +81,53 @@
   </section>
 
   <section class="content-section">
-    <p class="label">04 · Limits</p>
+    <p class="label">05 · Results</p>
+    <h2>Two Recordings Compared</h2>
+    <p>Both samples show low oxygen, but only the first has long gaps in breathing. The program tells them apart: it labels the first "Hypoxia and Apnea" and the second "Hypoxia".</p>
+    <div class="table-scroll">
+      <table class="tests">
+        <thead><tr><th>Measurement</th><th>Sample 1</th><th>Sample 2</th></tr></thead>
+        <tbody>
+          <tr><td>Length</td><td>123 s</td><td>152 s</td></tr>
+          <tr><td>Average heart rate</td><td>67.9 bpm</td><td>66.8 bpm</td></tr>
+          <tr><td>Average systolic pressure</td><td>135.7 mmHg</td><td>136.3 mmHg</td></tr>
+          <tr><td>Respiration rate</td><td>11.0 breaths/min</td><td>17.1 breaths/min</td></tr>
+          <tr><td>Apnea events</td><td>4</td><td>0</td></tr>
+          <tr><td>Average oxygen</td><td>91.6%</td><td>91.2%</td></tr>
+          <tr><td>Lowest oxygen</td><td>84.3%</td><td>86.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <p class="label">06 · Verification</p>
+    <h2>Checking the Math</h2>
+    <p>Real recordings don't come with an answer key, so we made a small data set simple enough to solve by hand and compared each module's output with our own answers.</p>
+    <div class="table-scroll">
+      <table class="tests">
+        <thead><tr><th>Module</th><th>Expected values</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>ECG</td><td>10 s long, 22.5 bpm</td><td class="pass">Match</td></tr>
+          <tr><td>Blood pressure</td><td>120 / 80 mmHg average, 2 beats, none missing</td><td class="pass">Match</td></tr>
+          <tr><td>Respiration</td><td>20 breaths/min, 0 apnea events</td><td class="pass">Match</td></tr>
+          <tr><td>Blood oxygen</td><td>92.5% average, 90% minimum, 3 hypoxia events</td><td class="pass">Match</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size: 14px; color: var(--ink-2); margin-top: 16px">The respiration check uses default peak settings, because the test data has only 11 points.</p>
+  </section>
+
+  <section class="content-section">
+    <p class="label">07 · Limits</p>
     <h2>What I'd Improve</h2>
     <ul>
       <li><b>Hypoxia counting:</b> when oxygen hovers near 92%, small fluctuations are counted as separate events. Requiring a minimum duration would give a more realistic count.</li>
       <li><b>Breath detection:</b> fixed thresholds were tuned to the sample recordings and can miss shallow breaths, which makes a gap look longer than it is. They should adapt to each recording.</li>
+      <li><b>Easier to use:</b> our team's next step would be a web app with live plots, so nobody has to run Python to get a report.</li>
     </ul>
     <p style="font-size: 14px; color: var(--ink-2)">This is a course project, not a medical device, and its output is not a clinical diagnosis.</p>
+    <p>Team: L. Leininger, A. Lattanze, A. Dang, K. Ren.</p>
     <div class="links-row">
       <a class="btn btn-ghost" href="index.html#software">← All software</a>
     </div>
